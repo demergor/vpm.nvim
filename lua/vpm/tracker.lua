@@ -25,7 +25,7 @@ function M.update_cps()
 end
 
 function M.get_burst_wpm()
-  local active_secs = math.max(math.min(elapsed_secs(), rolling_win_sz), 1)
+  local active_secs = math.max(math.min(elapsed_secs(), rolling_win_sz), 0.2)
   return (cps_accumulated / 5) / active_secs * 60
 end
 
