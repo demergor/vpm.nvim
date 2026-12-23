@@ -20,6 +20,8 @@ function M.open()
     height = height,
     row = margin,
     col = vim.o.columns - width - margin,
+    focusable = false,
+    style = "minimal",
   })
 
   local normal = vim.api.nvim_get_hl(0, { name = "Normal" })
@@ -47,7 +49,7 @@ function M.close()
   end
 
   if buf and vim.api.nvim_buf_is_valid(buf) then
-    vim.api.nvim_buf_delete(buf, {force = true })
+    vim.api.nvim_buf_delete(buf, { force = true })
   end
 
   win = nil
@@ -57,6 +59,7 @@ end
 function M.update(wpm)
   local cfg = vim.api.nvim_win_get_config(win)
   local new_wpm_disp = "WPM: " .. string.format("%.2f", wpm)
+  local wpmlen = string.len(new_wpm_disp)
 
   vim.api.nvim_buf_set_lines(buf, 0, -1, false, { new_wpm_disp })
   local hl
@@ -73,12 +76,12 @@ function M.update(wpm)
     .. ",NormalFloat:" .. hl
     .. ",FloatBorder:" .. hl
 
-  if cfg.width == string.len(new_wpm_disp) then
+  if cfg.width == wpmlen then
     return
   end
 
-  cfg.width = string.len(new_wpm_disp)
-  cfg.col = vim.o.columns - cfg.width - margin
+  cfg.width = wpmlen
+  cfg.col = vim.o.columns - wpmlen - margin
   vim.api.nvim_win_set_config(win, cfg)
 end
 
