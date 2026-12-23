@@ -1,9 +1,15 @@
 local M = {}
 
 local cps_idx = 1
-local cps_arr = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
-local cps_last_10_secs = 0
+local cps_accumulated = 0
 local cps_last_sec = 0
+
+local rolling_win_sz = 5
+local cps_arr = {}
+
+for i = 1, rolling_win_sz do
+  cps_arr[i] = 0
+end
 
 local started_typing = 0
 
@@ -12,29 +18,32 @@ local function elapsed()
 end
 
 function M.update_cps()
-  cps_last_10_secs = cps_last_10_secs - cps_arr[cps_idx]
+  cps_accumulated = cps_accumulated - cps_arr[cps_idx]
   cps_arr[cps_idx] = cps_last_sec
   cps_last_sec = 0
   cps_idx = cps_idx % #cps_arr + 1
 end
 
 function M.get_burst_wpm()
-  local active_secs = math.max(math.min(elapsed(), 10), 0.2)
-  return (cps_last_10_secs / 5) / active_secs * 60
+  local active_secs = math.max(math.min(elapsed(), rolling_win_sz), 1)
+  return (cps_accumulated / 5) / active_secs * 60
 end
 
 function M.on_char_typed()
-  if cps_last_10_secs == 0 then
+  if cps_accumulated == 0 then
     started_typing = vim.uv.hrtime()
   end
 
   cps_last_sec = cps_last_sec + 1
-  cps_last_10_secs = cps_last_10_secs + 1
+  cps_accumulated = cps_accumulated + 1
 end
 
 function M.clear()
-  cps_arr = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
-  cps_last_10_secs = 0
+  for i = 1, cps_arr do
+    cps_arr[i] = 0
+  end
+
+  cps_accumulated = 0
   cps_last_sec = 0
   cps_idx = 1
 end
