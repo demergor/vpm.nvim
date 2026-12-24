@@ -28,10 +28,18 @@ local ignored = {
   ["<3-RightMouse>"] = true,
   ["<4-RightMouse>"] = true,
 
+  ["<2-RightRelease>"] = true,
+  ["<3-RightRelease>"] = true,
+  ["<4-RightRelease>"] = true,
+
   ["<MiddleMouse>"] = true,
   ["<2-MiddleMouse>"] = true,
   ["<3-MiddleMouse>"] = true,
   ["<4-MiddleMouse>"] = true,
+
+  ["<2-MiddleRelease>"] = true,
+  ["<3-MiddleRelease>"] = true,
+  ["<4-MiddleRelease>"] = true,
 
   ["<LeftDrag>"] = true,
   ["<RightDrag>"] = true,
