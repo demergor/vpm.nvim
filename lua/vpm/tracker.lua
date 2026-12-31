@@ -4,6 +4,8 @@ local WINDOW = 10
 local MIN_SECS = 0.3
 local IDLE_AFTER = 2
 
+local idle_compens = 0
+
 local cps_idx = 1
 local cps_accumulated = 0
 local cps_last_sec = 0
@@ -24,12 +26,18 @@ local function elapsed_secs(delta)
 end
 
 function M.update_cps()
-    local afk_time = elapsed_secs(stopped_typing)
+    local afk_secs = elapsed_secs(stopped_typing)
     last_tick = vim.uv.hrtime()
 
-    if afk_time >= IDLE_AFTER then
-        started_typing = started_typing + (afk_time - IDLE_AFTER * 1e9)
-        return
+    if stopped_typing ~= 0 then
+        if afk_secs >= IDLE_AFTER then
+            local excess_secs = afk_secs - IDLE_AFTER
+            started_typing =
+                started_typing + (excess_secs - idle_compens) * 1e9
+
+            idle_compens = excess_secs
+            return
+        end
     end
 
     cps_accumulated = cps_accumulated - cps_arr[cps_idx]
@@ -54,6 +62,7 @@ function M.on_char_typed()
     cps_last_sec = cps_last_sec + 1
     cps_accumulated = cps_accumulated + 1
     stopped_typing = now
+    idle_compens = 0
 end
 
 function M.clear()
@@ -65,6 +74,7 @@ function M.clear()
     cps_last_sec = 0
     cps_idx = 1
     last_tick = vim.uv.hrtime()
+    idle_compens = 0
 end
 
 return M
