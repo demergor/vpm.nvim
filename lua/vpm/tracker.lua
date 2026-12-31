@@ -24,7 +24,11 @@ local function elapsed_secs(delta)
 end
 
 function M.update_cps()
-    if elapsed_secs(stopped_typing) >= IDLE_AFTER then
+    local afk_time = elapsed_secs(stopped_typing)
+    last_tick = vim.uv.hrtime()
+
+    if afk_time >= IDLE_AFTER then
+        started_typing = started_typing + (afk_time - IDLE_AFTER * 1e9)
         return
     end
 
@@ -32,7 +36,6 @@ function M.update_cps()
     cps_arr[cps_idx] = cps_last_sec
     cps_last_sec = 0
     cps_idx = cps_idx % WINDOW + 1
-    last_tick = vim.uv.hrtime()
 end
 
 function M.get_burst_wpm()
